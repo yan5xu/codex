@@ -25,6 +25,28 @@ use tokio::sync::Mutex;
 
 const TEST_TRUNCATION_POLICY: TruncationPolicy = TruncationPolicy::Tokens(10_000);
 
+#[test]
+fn exec_command_description_is_trimmed_and_bounded() {
+    assert_eq!(
+        normalize_exec_command_description(Some("  inspect the changed files  ".to_string())),
+        Some("inspect the changed files".to_string())
+    );
+    assert_eq!(
+        normalize_exec_command_description(Some(" \n\t ".to_string())),
+        None
+    );
+    assert_eq!(
+        normalize_exec_command_description(Some("界".repeat(MAX_EXEC_COMMAND_DESCRIPTION_CHARS))),
+        Some("界".repeat(MAX_EXEC_COMMAND_DESCRIPTION_CHARS))
+    );
+    assert_eq!(
+        normalize_exec_command_description(Some(
+            "界".repeat(MAX_EXEC_COMMAND_DESCRIPTION_CHARS + 1)
+        )),
+        None
+    );
+}
+
 async fn invocation_for_payload(
     tool_name: &str,
     call_id: &str,

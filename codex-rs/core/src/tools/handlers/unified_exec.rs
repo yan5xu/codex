@@ -24,9 +24,23 @@ pub use exec_command::ExecCommandHandler;
 pub(crate) use exec_command::ExecCommandHandlerOptions;
 pub use write_stdin::WriteStdinHandler;
 
+pub(crate) const MAX_EXEC_COMMAND_DESCRIPTION_CHARS: usize = 250;
+
+pub(crate) fn normalize_exec_command_description(description: Option<String>) -> Option<String> {
+    let description = description?;
+    let description = description.trim();
+    if description.is_empty() || description.chars().count() > MAX_EXEC_COMMAND_DESCRIPTION_CHARS {
+        return None;
+    }
+
+    Some(description.to_string())
+}
+
 #[derive(Debug, Deserialize)]
 pub(crate) struct ExecCommandArgs {
     pub(crate) cmd: String,
+    #[serde(default)]
+    pub(crate) desc: Option<String>,
     #[serde(default)]
     shell: Option<String>,
     #[serde(default)]

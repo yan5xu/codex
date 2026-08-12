@@ -3545,6 +3545,10 @@ pub struct ExecCommandBeginEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub process_id: Option<String>,
+    /// Natural-language explanation of what this command step is doing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
     /// Turn ID that this command belongs to.
     pub turn_id: String,
     #[serde(default)]
@@ -3579,6 +3583,10 @@ pub struct ExecCommandEndEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub process_id: Option<String>,
+    /// Natural-language explanation of what this command step is doing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
     /// Turn ID that this command belongs to.
     pub turn_id: String,
     #[serde(default)]
@@ -5498,6 +5506,7 @@ mod tests {
                 plugin_id: Some("sample@openai-curated".into()),
                 script_path: Some("scripts/run.py".into()),
                 process_id: Some("pid-1".into()),
+                description: None,
                 command: vec!["echo".into(), "done".into()],
                 cwd: cwd.clone(),
                 parsed_cmd: vec![ParsedCommand::Unknown {
@@ -5524,6 +5533,7 @@ mod tests {
                 plugin_id: Some("sample@openai-curated".into()),
                 script_path: Some("scripts/run.py".into()),
                 process_id: Some("pid-1".into()),
+                description: None,
                 command: vec!["echo".into(), "done".into()],
                 cwd,
                 parsed_cmd: vec![ParsedCommand::Unknown {

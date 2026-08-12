@@ -381,6 +381,7 @@ async fn failed_initial_end_for_unstored_process_uses_fallback_output() {
             "-lc".to_string(),
             "echo before".to_string(),
         ],
+        description: Some("deny a command after partial output".to_string()),
         shell_type: crate::shell::ShellType::Sh,
         hook_command: "echo before".to_string(),
         process_id: 123,
@@ -442,6 +443,10 @@ async fn failed_initial_end_for_unstored_process_uses_fallback_output() {
     );
     assert_eq!(item.exit_code, Some(-1));
     assert_eq!(item.process_id.as_deref(), Some("123"));
+    assert_eq!(
+        item.description.as_deref(),
+        Some("deny a command after partial output")
+    );
     assert_eq!(
         item.aggregated_output.as_deref(),
         Some("PRE_DENIAL_MARKER\nNetwork access denied")

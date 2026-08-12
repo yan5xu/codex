@@ -34,6 +34,12 @@ pub(crate) fn create_exec_command_tool_with_environment_id(
             JsonSchema::string(Some("Shell command to execute.".to_string())),
         ),
         (
+            "desc".to_string(),
+            JsonSchema::string(Some(
+                "Natural-language explanation of what this command step is doing.".to_string(),
+            )),
+        ),
+        (
             "workdir".to_string(),
             JsonSchema::string(Some(
                 "Working directory for the command. Defaults to the turn cwd."
@@ -103,7 +109,7 @@ pub(crate) fn create_exec_command_tool_with_environment_id(
         defer_loading: None,
         parameters: JsonSchema::object(
             properties,
-            Some(vec!["cmd".to_string()]),
+            Some(vec!["cmd".to_string(), "desc".to_string()]),
             Some(false.into()),
         ),
         output_schema: Some(unified_exec_output_schema()),

@@ -52,6 +52,7 @@ pub fn create_exec_command_sse_response(call_id: &str) -> anyhow::Result<String>
         .collect::<Vec<_>>();
     let tool_call_arguments = serde_json::to_string(&json!({
         "cmd": command.join(" "),
+        "desc": "Run the requested shell command.",
         "yield_time_ms": 500
     }))?;
     Ok(responses::sse(vec![

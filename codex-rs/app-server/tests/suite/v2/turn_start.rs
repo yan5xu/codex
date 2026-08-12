@@ -4261,6 +4261,7 @@ async fn command_execution_notifications_include_process_id() -> Result<()> {
     let ThreadItem::CommandExecution {
         id,
         process_id: started_process_id,
+        description: started_description,
         status,
         ..
     } = started_command
@@ -4268,6 +4269,10 @@ async fn command_execution_notifications_include_process_id() -> Result<()> {
         unreachable!("loop ensures we break on command execution items");
     };
     assert_eq!(id, "uexec-1");
+    assert_eq!(
+        started_description.as_deref(),
+        Some("Run the requested shell command.")
+    );
     assert_eq!(status, CommandExecutionStatus::InProgress);
     let started_process_id = started_process_id.expect("process id should be present");
 
@@ -4284,6 +4289,7 @@ async fn command_execution_notifications_include_process_id() -> Result<()> {
     let ThreadItem::CommandExecution {
         id: completed_id,
         process_id: completed_process_id,
+        description: completed_description,
         status: completed_status,
         exit_code,
         ..
@@ -4292,6 +4298,10 @@ async fn command_execution_notifications_include_process_id() -> Result<()> {
         unreachable!("loop ensures we break on command execution items");
     };
     assert_eq!(completed_id, "uexec-1");
+    assert_eq!(
+        completed_description.as_deref(),
+        Some("Run the requested shell command.")
+    );
     assert!(
         matches!(
             completed_status,

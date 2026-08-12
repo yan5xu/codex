@@ -2927,6 +2927,7 @@ fn core_turn_item_into_thread_item_converts_supported_variants() {
         plugin_id: Some("sample@openai-curated".to_string()),
         script_path: Some("scripts/run.py".to_string()),
         process_id: Some("pid-1".to_string()),
+        description: None,
         command: vec![
             "git".to_string(),
             "-c".to_string(),
@@ -2962,6 +2963,7 @@ fn core_turn_item_into_thread_item_converts_supported_variants() {
                 .to_string(),
             cwd: LegacyAppPathString::from_abs_path(&test_path_buf("/tmp").abs()),
             process_id: Some("pid-1".to_string()),
+            description: None,
             source: CommandExecutionSource::Agent,
             status: CommandExecutionStatus::Completed,
             command_actions: vec![CommandAction::Unknown {

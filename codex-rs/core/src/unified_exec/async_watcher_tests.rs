@@ -161,6 +161,7 @@ async fn exit_watcher_waits_for_late_network_denial_before_classifying_end() -> 
         Arc::clone(&context.turn),
         context.call_id,
         vec!["proof".to_string()],
+        Some("wait for the proof process to finish".to_string()),
         cwd,
         /*process_id*/ 123,
         /*plugin_attribution*/ None,
@@ -193,6 +194,10 @@ async fn exit_watcher_waits_for_late_network_denial_before_classifying_end() -> 
             Some(-1),
             Some("LATE_DENIAL")
         )
+    );
+    assert_eq!(
+        item.description.as_deref(),
+        Some("wait for the proof process to finish")
     );
     assert!(
         elapsed >= Duration::from_millis(10) && elapsed < TRAILING_OUTPUT_GRACE,

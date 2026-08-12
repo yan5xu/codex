@@ -280,6 +280,8 @@ pub enum ThreadItem {
         cwd: LegacyAppPathString,
         /// Identifier for the underlying PTY process (when available).
         process_id: Option<String>,
+        /// Natural-language explanation of what this command step is doing.
+        description: Option<String>,
         #[serde(default)]
         source: CommandExecutionSource,
         status: CommandExecutionStatus,
@@ -853,6 +855,7 @@ impl From<CoreTurnItem> for ThreadItem {
                     command: presentation.command,
                     cwd: command.cwd.clone().into(),
                     process_id: command.process_id,
+                    description: command.description,
                     source: command.source.into(),
                     status: command.status.into(),
                     command_actions: presentation.command_actions,

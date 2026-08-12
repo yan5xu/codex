@@ -19288,6 +19288,13 @@
                 ],
                 "description": "The command's working directory."
               },
+              "description": {
+                "description": "Natural-language explanation of what this command step is doing.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "durationMs": {
                 "description": "The duration of the command execution in milliseconds.",
                 "format": "int64",

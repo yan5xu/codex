@@ -110,6 +110,7 @@ async fn emit_exec_command_begin(ctx: ToolEventCtx<'_>, exec_input: &ExecCommand
                 plugin_id,
                 script_path,
                 process_id: exec_input.process_id.map(str::to_owned),
+                description: exec_input.description.map(str::to_owned),
                 command: exec_input.command.to_vec(),
                 cwd: exec_input.cwd.clone(),
                 parsed_cmd: exec_input.parsed_cmd.to_vec(),
@@ -142,6 +143,7 @@ pub(crate) enum ToolEmitter {
     },
     UnifiedExec {
         command: Vec<String>,
+        description: Option<String>,
         cwd: PathUri,
         source: ExecCommandSource,
         parsed_cmd: Vec<ParsedCommand>,
@@ -181,6 +183,7 @@ impl ToolEmitter {
 
     pub fn unified_exec(
         command: &[String],
+        description: Option<String>,
         cwd: PathUri,
         source: ExecCommandSource,
         process_id: Option<String>,
@@ -189,6 +192,7 @@ impl ToolEmitter {
         let parsed_cmd = parse_command(command);
         Self::UnifiedExec {
             command: command.to_vec(),
+            description,
             cwd,
             source,
             parsed_cmd,
@@ -214,6 +218,7 @@ impl ToolEmitter {
                     ctx,
                     ExecCommandInput::new(
                         command,
+                        /*description*/ None,
                         cwd,
                         parsed_cmd,
                         *source,
@@ -337,6 +342,7 @@ impl ToolEmitter {
             (
                 Self::UnifiedExec {
                     command,
+                    description,
                     cwd,
                     source,
                     parsed_cmd,
@@ -349,6 +355,7 @@ impl ToolEmitter {
                     ctx,
                     ExecCommandInput::new(
                         command,
+                        description.as_deref(),
                         cwd,
                         parsed_cmd,
                         *source,
@@ -463,6 +470,7 @@ impl ToolEmitter {
 
 struct ExecCommandInput<'a> {
     command: &'a [String],
+    description: Option<&'a str>,
     cwd: &'a PathUri,
     parsed_cmd: &'a [ParsedCommand],
     source: ExecCommandSource,
@@ -474,6 +482,7 @@ struct ExecCommandInput<'a> {
 impl<'a> ExecCommandInput<'a> {
     fn new(
         command: &'a [String],
+        description: Option<&'a str>,
         cwd: &'a PathUri,
         parsed_cmd: &'a [ParsedCommand],
         source: ExecCommandSource,
@@ -483,6 +492,7 @@ impl<'a> ExecCommandInput<'a> {
     ) -> Self {
         Self {
             command,
+            description,
             cwd,
             parsed_cmd,
             source,
@@ -575,6 +585,7 @@ async fn emit_exec_end(
                 plugin_id,
                 script_path,
                 process_id: exec_input.process_id.map(str::to_owned),
+                description: exec_input.description.map(str::to_owned),
                 command: exec_input.command.to_vec(),
                 cwd: exec_input.cwd.clone(),
                 parsed_cmd: exec_input.parsed_cmd.to_vec(),

@@ -189,6 +189,7 @@ impl ExecCommandHandler {
                 parse_arguments(&arguments)?
             }
         };
+        args.desc = super::normalize_exec_command_description(args.desc);
         let sandbox_permissions =
             resolve_sandbox_permissions(args.sandbox_permissions, args.justification.as_deref())?;
         let hook_command = args.cmd.clone();
@@ -243,6 +244,7 @@ impl ExecCommandHandler {
         let command_for_display = codex_shell_command::parse_command::shlex_join(&command);
 
         let ExecCommandArgs {
+            desc,
             tty,
             yield_time_ms,
             max_output_tokens,
@@ -347,6 +349,7 @@ impl ExecCommandHandler {
             .exec_command(
                 ExecCommandRequest {
                     command,
+                    description: desc,
                     shell_type,
                     hook_command: hook_command.clone(),
                     process_id,
