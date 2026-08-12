@@ -189,6 +189,7 @@ impl ExecCommandHandler {
                 parse_arguments(&arguments)?
             }
         };
+        args.desc = super::normalize_exec_command_description(args.desc);
         let sandbox_permissions =
             resolve_sandbox_permissions(args.sandbox_permissions, args.justification.as_deref())?;
         let hook_command = args.cmd.clone();

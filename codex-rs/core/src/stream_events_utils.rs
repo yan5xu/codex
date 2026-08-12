@@ -12,6 +12,7 @@ use crate::function_tool::FunctionCallError;
 use crate::parse_turn_item;
 use crate::session::session::Session;
 use crate::session::turn_context::TurnContext;
+use crate::tools::handlers::unified_exec::normalize_exec_command_description;
 use crate::tools::parallel::ToolCallRuntime;
 use crate::tools::router::ToolRouter;
 use crate::tools::router::tool_log_payload;
@@ -290,6 +291,7 @@ pub(crate) async fn handle_output_item_done(
     item: ResponseItem,
     previously_active_item: Option<TurnItem>,
 ) -> Result<OutputItemResult> {
+    let item = normalize_exec_command_response_item(item);
     let mut output = OutputItemResult::default();
     let plan_mode = ctx.turn_context.mode == ModeKind::Plan;
 
@@ -387,6 +389,55 @@ pub(crate) async fn handle_output_item_done(
     }
 
     Ok(output)
+}
+
+fn normalize_exec_command_response_item(mut item: ResponseItem) -> ResponseItem {
+    let ResponseItem::FunctionCall {
+        name,
+        namespace,
+        arguments,
+        ..
+    } = &mut item
+    else {
+        return item;
+    };
+    if name != "exec_command" || namespace.is_some() {
+        return item;
+    }
+
+    let Ok(mut arguments_object) =
+        serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(arguments)
+    else {
+        return item;
+    };
+    let Some(raw_description) = arguments_object.get("desc").cloned() else {
+        return item;
+    };
+    let normalized_description = raw_description
+        .as_str()
+        .map(str::to_owned)
+        .and_then(|description| normalize_exec_command_description(Some(description)));
+    let needs_rewrite = match (&raw_description, &normalized_description) {
+        (serde_json::Value::String(raw), Some(normalized)) => raw != normalized,
+        _ => true,
+    };
+    if !needs_rewrite {
+        return item;
+    }
+
+    match normalized_description {
+        Some(description) => {
+            arguments_object.insert("desc".to_string(), serde_json::Value::String(description));
+        }
+        None => {
+            arguments_object.remove("desc");
+        }
+    }
+    let Ok(normalized_arguments) = serde_json::to_string(&arguments_object) else {
+        return item;
+    };
+    *arguments = normalized_arguments;
+    item
 }
 
 pub(crate) async fn handle_non_tool_response_item(

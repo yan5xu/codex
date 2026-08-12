@@ -5,11 +5,13 @@ use super::finalize_non_tool_response_item;
 use super::handle_non_tool_response_item;
 use super::handle_output_item_done;
 use super::last_assistant_message_from_item;
+use super::normalize_exec_command_response_item;
 use super::response_item_may_include_external_context;
 use crate::session::step_context::StepContext;
 use crate::session::tests::make_session_and_context;
 use crate::session::tests::tool_registry_for_test_step;
 use crate::tools::ToolRouter;
+use crate::tools::handlers::unified_exec::MAX_EXEC_COMMAND_DESCRIPTION_CHARS;
 use crate::tools::parallel::ToolCallRuntime;
 use crate::turn_diff_tracker::TurnDiffTracker;
 use codex_extension_api::ExtensionData;
@@ -377,6 +379,56 @@ fn last_assistant_message_from_item_returns_none_for_citation_only_message() {
         last_assistant_message_from_item(&item, /*plan_mode*/ false),
         None
     );
+}
+
+#[test]
+fn exec_command_response_item_normalizes_description_before_recording() {
+    let overlong_description = "x".repeat(MAX_EXEC_COMMAND_DESCRIPTION_CHARS + 1);
+    let item = ResponseItem::FunctionCall {
+        id: None,
+        name: "exec_command".to_string(),
+        namespace: None,
+        arguments: serde_json::json!({
+            "cmd": "printf ok",
+            "desc": format!("  {overlong_description}  "),
+        })
+        .to_string(),
+        call_id: "call-1".to_string(),
+        encrypted_function_args: None,
+        internal_chat_message_metadata_passthrough: None,
+    };
+
+    let normalized = normalize_exec_command_response_item(item);
+    let ResponseItem::FunctionCall { arguments, .. } = normalized else {
+        panic!("expected function call");
+    };
+    let arguments: serde_json::Value = serde_json::from_str(&arguments).expect("valid arguments");
+    assert_eq!(arguments["cmd"], "printf ok");
+    assert!(arguments.get("desc").is_none());
+}
+
+#[test]
+fn exec_command_response_item_trims_short_description_before_recording() {
+    let item = ResponseItem::FunctionCall {
+        id: None,
+        name: "exec_command".to_string(),
+        namespace: None,
+        arguments: serde_json::json!({
+            "cmd": "printf ok",
+            "desc": "  inspect the output  ",
+        })
+        .to_string(),
+        call_id: "call-1".to_string(),
+        encrypted_function_args: None,
+        internal_chat_message_metadata_passthrough: None,
+    };
+
+    let normalized = normalize_exec_command_response_item(item);
+    let ResponseItem::FunctionCall { arguments, .. } = normalized else {
+        panic!("expected function call");
+    };
+    let arguments: serde_json::Value = serde_json::from_str(&arguments).expect("valid arguments");
+    assert_eq!(arguments["desc"], "inspect the output");
 }
 
 #[test]
