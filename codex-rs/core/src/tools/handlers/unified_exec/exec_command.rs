@@ -243,6 +243,7 @@ impl ExecCommandHandler {
         let command_for_display = codex_shell_command::parse_command::shlex_join(&command);
 
         let ExecCommandArgs {
+            desc,
             tty,
             yield_time_ms,
             max_output_tokens,
@@ -347,6 +348,7 @@ impl ExecCommandHandler {
             .exec_command(
                 ExecCommandRequest {
                     command,
+                    description: desc,
                     shell_type,
                     hook_command: hook_command.clone(),
                     process_id,

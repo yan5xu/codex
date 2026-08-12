@@ -157,6 +157,8 @@ struct ExecCommandBeginTracePayload<'a> {
     script_path: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     process_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    description: Option<&'a str>,
     turn_id: &'a str,
     started_at_ms: i64,
     command: &'a [String],
@@ -174,6 +176,7 @@ impl<'a> From<&'a ExecCommandBeginEvent> for ExecCommandBeginTracePayload<'a> {
             plugin_id,
             script_path,
             process_id,
+            description,
             turn_id,
             started_at_ms,
             command,
@@ -187,6 +190,7 @@ impl<'a> From<&'a ExecCommandBeginEvent> for ExecCommandBeginTracePayload<'a> {
             plugin_id: plugin_id.as_deref(),
             script_path: script_path.as_deref(),
             process_id: process_id.as_deref(),
+            description: description.as_deref(),
             turn_id,
             started_at_ms: *started_at_ms,
             command,
@@ -211,6 +215,8 @@ struct ExecCommandEndTracePayload<'a> {
     script_path: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     process_id: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    description: Option<&'a str>,
     turn_id: &'a str,
     completed_at_ms: i64,
     command: &'a [String],
@@ -235,6 +241,7 @@ impl<'a> From<&'a ExecCommandEndEvent> for ExecCommandEndTracePayload<'a> {
             plugin_id,
             script_path,
             process_id,
+            description,
             turn_id,
             completed_at_ms,
             command,
@@ -255,6 +262,7 @@ impl<'a> From<&'a ExecCommandEndEvent> for ExecCommandEndTracePayload<'a> {
             plugin_id: plugin_id.as_deref(),
             script_path: script_path.as_deref(),
             process_id: process_id.as_deref(),
+            description: description.as_deref(),
             turn_id,
             completed_at_ms: *completed_at_ms,
             command,

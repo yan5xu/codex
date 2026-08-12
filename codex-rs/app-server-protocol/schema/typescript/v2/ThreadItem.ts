@@ -47,7 +47,11 @@ cwd: LegacyAppPathString,
 /**
  * Identifier for the underlying PTY process (when available).
  */
-processId: string | null, source: CommandExecutionSource, status: CommandExecutionStatus,
+processId: string | null,
+/**
+ * Natural-language explanation of what this command step is doing.
+ */
+description: string | null, source: CommandExecutionSource, status: CommandExecutionStatus,
 /**
  * A best-effort parsing of the command to understand the action(s) it will perform.
  * This returns a list of CommandAction objects because a single shell command may

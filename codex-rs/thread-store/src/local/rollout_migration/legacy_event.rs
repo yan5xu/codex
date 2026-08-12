@@ -210,6 +210,7 @@ pub(super) fn completed_item(
                 plugin_id: event.plugin_id.clone(),
                 script_path: event.script_path.clone(),
                 process_id: event.process_id.clone(),
+                description: event.description.clone(),
                 command: event.command.clone(),
                 cwd: event.cwd.clone(),
                 parsed_cmd: event.parsed_cmd.clone(),
