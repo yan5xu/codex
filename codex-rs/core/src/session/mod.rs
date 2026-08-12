@@ -2290,6 +2290,7 @@ impl Session {
         approval_id: Option<String>,
         environment_id: Option<String>,
         command: Vec<String>,
+        description: Option<String>,
         cwd: AbsolutePathBuf,
         reason: Option<String>,
         network_approval_context: Option<NetworkApprovalContext>,
@@ -2354,6 +2355,7 @@ impl Session {
             environment_id,
             started_at_ms: now_unix_timestamp_ms(),
             command,
+            description,
             cwd,
             reason,
             network_approval_context,
@@ -2482,6 +2484,7 @@ impl Session {
                     approval_request_source:
                         codex_analytics::GuardianApprovalRequestSource::MainTurn,
                     external_cancel: Some(cancellation_token.clone()),
+                    description: None,
                 },
             );
             let decision = tokio::select! {

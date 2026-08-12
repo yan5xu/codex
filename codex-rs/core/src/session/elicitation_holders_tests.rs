@@ -52,6 +52,7 @@ async fn command_approval_holds_an_elicitation_until_response() {
                     /*approval_id*/ None,
                     /*environment_id*/ None,
                     vec!["echo".to_string()],
+                    /*description*/ None,
                     cwd,
                     /*reason*/ None,
                     /*network_approval_context*/ None,

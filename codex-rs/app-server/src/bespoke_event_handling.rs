@@ -132,6 +132,7 @@ enum CommandExecutionApprovalPresentation {
 struct CommandExecutionCompletionItem {
     plugin_id: Option<String>,
     script_path: Option<String>,
+    description: Option<String>,
     command: String,
     cwd: LegacyAppPathString,
     command_actions: Vec<V2ParsedCommand>,
@@ -285,6 +286,7 @@ pub(crate) async fn apply_bespoke_event_handling(
                     CommandExecutionCompletionItem {
                         plugin_id,
                         script_path,
+                        description: assessment.description.clone(),
                         command,
                         cwd,
                         command_actions,
@@ -309,6 +311,7 @@ pub(crate) async fn apply_bespoke_event_handling(
                     completion_item.command.clone(),
                     completion_item.cwd.clone(),
                     completion_item.command_actions.clone(),
+                    completion_item.description.clone(),
                     CommandExecutionSource::Agent,
                     &outgoing,
                     &thread_state,
@@ -602,6 +605,7 @@ pub(crate) async fn apply_bespoke_event_handling(
                 environment_id,
                 started_at_ms,
                 command,
+                description,
                 cwd,
                 reason,
                 network_approval_context,
@@ -629,6 +633,7 @@ pub(crate) async fn apply_bespoke_event_handling(
                 let completion_item = CommandExecutionCompletionItem {
                     plugin_id,
                     script_path,
+                    description,
                     command: command_presentation.command,
                     cwd: cwd.clone().into(),
                     command_actions: command_presentation.command_actions,
@@ -660,6 +665,7 @@ pub(crate) async fn apply_bespoke_event_handling(
                     completion_item.command.clone(),
                     completion_item.cwd.clone(),
                     completion_item.command_actions.clone(),
+                    completion_item.description.clone(),
                     CommandExecutionSource::Agent,
                     &outgoing,
                     &thread_state,
@@ -1357,6 +1363,7 @@ async fn start_command_execution_item(
     command: String,
     cwd: LegacyAppPathString,
     command_actions: Vec<V2ParsedCommand>,
+    description: Option<String>,
     source: CommandExecutionSource,
     outgoing: &ThreadScopedOutgoingMessageSender,
     thread_state: &Arc<Mutex<ThreadState>>,
@@ -1380,7 +1387,7 @@ async fn start_command_execution_item(
                 command,
                 cwd,
                 process_id: None,
-                description: None,
+                description,
                 source,
                 status: CommandExecutionStatus::InProgress,
                 command_actions,
@@ -1425,7 +1432,7 @@ async fn complete_command_execution_item(
         command: completion_item.command,
         cwd: completion_item.cwd,
         process_id,
-        description: None,
+        description: completion_item.description,
         source,
         status,
         command_actions: completion_item.command_actions,
@@ -2293,6 +2300,7 @@ mod tests {
         CommandExecutionCompletionItem {
             plugin_id: Some("sample@openai-curated".to_string()),
             script_path: Some("scripts/run.py".to_string()),
+            description: Some("Inspect the requested command step".to_string()),
             command: command.to_string(),
             cwd: test_path_buf("/tmp").abs().into(),
             command_actions: vec![V2ParsedCommand::Unknown {
@@ -2328,6 +2336,7 @@ mod tests {
             target_item_id: Some(id.to_string()),
             plugin_id: Some("sample@openai-curated".to_string()),
             script_path: Some("scripts/run.py".to_string()),
+            description: Some("Inspect the requested command step".to_string()),
             turn_id: turn_id.to_string(),
             started_at_ms: 1_000,
             completed_at_ms: (!matches!(status, GuardianAssessmentStatus::InProgress))
@@ -2397,6 +2406,7 @@ mod tests {
                 target_item_id: Some("item-1".to_string()),
                 plugin_id: None,
                 script_path: None,
+                description: None,
                 turn_id: String::new(),
                 started_at_ms: 1_000,
                 completed_at_ms: None,
@@ -2445,6 +2455,7 @@ mod tests {
                 target_item_id: Some("item-2".to_string()),
                 plugin_id: None,
                 script_path: None,
+                description: None,
                 turn_id: "turn-from-assessment".to_string(),
                 started_at_ms: 1_000,
                 completed_at_ms: Some(1_042),
@@ -2501,6 +2512,7 @@ mod tests {
                 target_item_id: None,
                 plugin_id: None,
                 script_path: None,
+                description: None,
                 turn_id: "turn-from-assessment".to_string(),
                 started_at_ms: 1_000,
                 completed_at_ms: Some(1_042),
@@ -2557,6 +2569,7 @@ mod tests {
             completion_item.command.clone(),
             completion_item.cwd.clone(),
             completion_item.command_actions.clone(),
+            completion_item.description.clone(),
             CommandExecutionSource::Agent,
             &outgoing,
             &thread_state,
@@ -2578,7 +2591,7 @@ mod tests {
                         command: completion_item.command.clone(),
                         cwd: completion_item.cwd.clone(),
                         process_id: None,
-                        description: None,
+                        description: completion_item.description.clone(),
                         source: CommandExecutionSource::Agent,
                         status: CommandExecutionStatus::InProgress,
                         command_actions: completion_item.command_actions.clone(),
@@ -2600,6 +2613,7 @@ mod tests {
             completion_item.command.clone(),
             completion_item.cwd.clone(),
             completion_item.command_actions.clone(),
+            completion_item.description.clone(),
             CommandExecutionSource::Agent,
             &outgoing,
             &thread_state,
@@ -2626,6 +2640,7 @@ mod tests {
             ThreadId::new(),
         );
         let completion_item = command_execution_completion_item("printf hi");
+        let expected_description = completion_item.description.clone();
 
         start_command_execution_item(
             &conversation_id,
@@ -2636,6 +2651,7 @@ mod tests {
             completion_item.command.clone(),
             completion_item.cwd.clone(),
             completion_item.command_actions.clone(),
+            completion_item.description.clone(),
             CommandExecutionSource::Agent,
             &outgoing,
             &thread_state,
@@ -2663,6 +2679,7 @@ mod tests {
                     id,
                     plugin_id,
                     script_path,
+                    description,
                     status,
                     ..
                 } = payload.item
@@ -2672,6 +2689,7 @@ mod tests {
                 assert_eq!(id, "cmd-1");
                 assert_eq!(plugin_id.as_deref(), Some("sample@openai-curated"));
                 assert_eq!(script_path.as_deref(), Some("scripts/run.py"));
+                assert_eq!(description, expected_description);
                 assert_eq!(status, CommandExecutionStatus::Declined);
             }
             other => bail!("unexpected message: {other:?}"),
@@ -2751,6 +2769,7 @@ mod tests {
                     id,
                     plugin_id,
                     script_path,
+                    description,
                     status,
                     ..
                 } = payload.item
@@ -2760,6 +2779,10 @@ mod tests {
                 assert_eq!(id, "cmd-guardian-approved");
                 assert_eq!(plugin_id.as_deref(), Some("sample@openai-curated"));
                 assert_eq!(script_path.as_deref(), Some("scripts/run.py"));
+                assert_eq!(
+                    description.as_deref(),
+                    Some("Inspect the requested command step")
+                );
                 assert_eq!(status, CommandExecutionStatus::InProgress);
             }
             other => bail!("unexpected message: {other:?}"),
@@ -2823,6 +2846,7 @@ mod tests {
                     id,
                     plugin_id,
                     script_path,
+                    description,
                     status,
                     ..
                 } = payload.item
@@ -2832,6 +2856,10 @@ mod tests {
                 assert_eq!(id, "cmd-guardian-denied");
                 assert_eq!(plugin_id.as_deref(), Some("sample@openai-curated"));
                 assert_eq!(script_path.as_deref(), Some("scripts/run.py"));
+                assert_eq!(
+                    description.as_deref(),
+                    Some("Inspect the requested command step")
+                );
                 assert_eq!(status, CommandExecutionStatus::InProgress);
             }
             other => bail!("unexpected message: {other:?}"),
@@ -2879,6 +2907,7 @@ mod tests {
                     id,
                     plugin_id,
                     script_path,
+                    description,
                     status,
                     ..
                 } = payload.item
@@ -2888,6 +2917,10 @@ mod tests {
                 assert_eq!(id, "cmd-guardian-denied");
                 assert_eq!(plugin_id.as_deref(), Some("sample@openai-curated"));
                 assert_eq!(script_path.as_deref(), Some("scripts/run.py"));
+                assert_eq!(
+                    description.as_deref(),
+                    Some("Inspect the requested command step")
+                );
                 assert_eq!(status, CommandExecutionStatus::Declined);
             }
             other => bail!("unexpected message: {other:?}"),

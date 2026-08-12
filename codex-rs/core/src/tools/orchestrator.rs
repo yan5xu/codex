@@ -78,6 +78,7 @@ impl ToolOrchestrator {
             turn: tool_ctx.turn.clone(),
             call_id: tool_ctx.call_id.clone(),
             tool_name: tool_ctx.tool_name.clone(),
+            description: tool_ctx.description.clone(),
         };
         let attempt_with_network_approval = SandboxAttempt {
             sandbox: attempt.sandbox,
@@ -169,6 +170,7 @@ impl ToolOrchestrator {
                         turn: Arc::clone(&tool_ctx.turn),
                         call_id: tool_ctx.call_id.clone(),
                         tool_name: tool_ctx.tool_name.clone(),
+                        description: tool_ctx.description.clone(),
                         strict_auto_review,
                         approval_reason: None,
                         retry_reason: None,
@@ -201,6 +203,7 @@ impl ToolOrchestrator {
                     turn: Arc::clone(&tool_ctx.turn),
                     call_id: tool_ctx.call_id.clone(),
                     tool_name: tool_ctx.tool_name.clone(),
+                    description: tool_ctx.description.clone(),
                     strict_auto_review,
                     approval_reason: reason.clone(),
                     retry_reason: None,
@@ -397,6 +400,7 @@ impl ToolOrchestrator {
                         turn: Arc::clone(&tool_ctx.turn),
                         call_id: tool_ctx.call_id.clone(),
                         tool_name: tool_ctx.tool_name.clone(),
+                        description: tool_ctx.description.clone(),
                         strict_auto_review,
                         approval_reason,
                         retry_reason: Some(retry_reason),

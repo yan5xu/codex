@@ -1201,6 +1201,7 @@ impl UnifiedExecProcessManager {
             turn: context.turn.clone(),
             call_id: context.call_id.clone(),
             tool_name: ToolName::plain("exec_command"),
+            description: request.description.clone(),
         };
         orchestrator
             .run(

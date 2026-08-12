@@ -797,6 +797,7 @@ impl NetworkApprovalService {
                         plugin_attribution_override: None,
                         approval_request_source: GuardianApprovalRequestSource::MainTurn,
                         external_cancel: Some(review_cancel),
+                        description: None,
                     },
                 )
                 .await
@@ -830,6 +831,7 @@ impl NetworkApprovalService {
                     /*approval_id*/ None,
                     Some(environment_id),
                     prompt_command,
+                    /*description*/ None,
                     cwd,
                     Some(prompt_reason),
                     Some(network_approval_context.clone()),

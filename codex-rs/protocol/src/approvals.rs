@@ -191,6 +191,10 @@ pub struct GuardianAssessmentEvent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub script_path: Option<String>,
+    /// Short human-readable description of the command step, for display only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
     /// Turn ID that this assessment belongs to.
     /// Uses `#[serde(default)]` for backwards compatibility.
     #[serde(default)]
@@ -259,6 +263,10 @@ pub struct ExecApprovalRequestEvent {
     pub started_at_ms: i64,
     /// The command to be executed.
     pub command: Vec<String>,
+    /// Short human-readable description of the command step, for display only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub description: Option<String>,
     /// The command's working directory.
     pub cwd: AbsolutePathBuf,
     /// Optional human-readable reason for the approval (e.g. retry without sandbox).
@@ -441,6 +449,32 @@ mod tests {
                 cwd: test_path_buf("/tmp").abs(),
             }
         );
+    }
+
+    #[test]
+    fn approval_event_deserialization_defaults_missing_description() {
+        let approval: ExecApprovalRequestEvent = serde_json::from_value(serde_json::json!({
+            "call_id": "call-1",
+            "started_at_ms": 1,
+            "command": ["echo", "hello"],
+            "cwd": test_path_buf("/tmp"),
+            "parsed_cmd": [],
+        }))
+        .expect("approval request event");
+        assert_eq!(approval.description, None);
+
+        let assessment: GuardianAssessmentEvent = serde_json::from_value(serde_json::json!({
+            "id": "review-1",
+            "status": "in_progress",
+            "action": {
+                "type": "command",
+                "source": "shell",
+                "command": "echo hello",
+                "cwd": test_path_buf("/tmp"),
+            },
+        }))
+        .expect("guardian assessment event");
+        assert_eq!(assessment.description, None);
     }
 
     #[cfg(unix)]
