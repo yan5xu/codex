@@ -1281,7 +1281,6 @@ async fn cancelled_guardian_review_emits_terminal_abort_without_warning() {
             plugin_attribution_override: None,
             approval_request_source: GuardianApprovalRequestSource::MainTurn,
             external_cancel: Some(cancel_token),
-            description: None,
         },
     )
     .await;
@@ -2476,7 +2475,6 @@ async fn guardian_review_surfaces_responses_api_errors_in_rejection_reason() -> 
             justification: Some("Need to push the reviewed docs fix.".to_string()),
         },
         ApprovalRequestReasons::default(),
-        /*description*/ None,
     )
     .await;
 
@@ -2605,7 +2603,6 @@ async fn guardian_review_does_not_retry_missing_assessment_payload() -> anyhow::
         "review-missing-assessment".to_string(),
         guardian_shell_request("shell-missing-assessment"),
         ApprovalRequestReasons::default(),
-        /*description*/ None,
     )
     .await;
 
@@ -2710,7 +2707,6 @@ async fn guardian_review_exhausts_three_failures_with_one_terminal_event() -> an
         "review-exhausted-retry".to_string(),
         guardian_shell_request("shell-exhausted-retry"),
         ApprovalRequestReasons::default(),
-        /*description*/ None,
     )
     .await;
 
@@ -2762,7 +2758,6 @@ async fn guardian_review_does_not_retry_valid_denial() -> anyhow::Result<()> {
         "review-valid-denial".to_string(),
         guardian_shell_request("shell-valid-denial"),
         ApprovalRequestReasons::default(),
-        /*description*/ None,
     )
     .await;
 
@@ -2865,8 +2860,7 @@ async fn guardian_ephemeral_retry_preserves_parallel_trunk_and_fork_history() ->
                 &turn,
                 "review-shell-guardian-1".to_string(),
                 initial_request,
-                ApprovalRequestReasons::default(),
-                /*description*/ None,
+                ApprovalRequestReasons::default()
             )
             .await,
             ReviewDecision::Approved
@@ -2924,7 +2918,6 @@ async fn guardian_ephemeral_retry_preserves_parallel_trunk_and_fork_history() ->
                     approval: None,
                     retry: Some("trunk follow-up".to_string()),
                 },
-                /*description*/ None,
             )
             .await
         });
@@ -2975,7 +2968,6 @@ async fn guardian_ephemeral_retry_preserves_parallel_trunk_and_fork_history() ->
                 approval: None,
                 retry: Some("parallel follow-up".to_string()),
             },
-            /*description*/ None,
         )
         .await;
         assert_eq!(third_decision, ReviewDecision::Approved);

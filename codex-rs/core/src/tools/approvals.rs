@@ -38,7 +38,6 @@ pub(crate) struct ApprovalContext {
     pub(crate) turn: Arc<TurnContext>,
     pub(crate) call_id: String,
     pub(crate) tool_name: ToolName,
-    pub(crate) description: Option<String>,
     pub(crate) strict_auto_review: bool,
     pub(crate) approval_reason: Option<String>,
     pub(crate) retry_reason: Option<String>,
@@ -376,7 +375,6 @@ impl Session {
                 approval: ctx.approval_reason.clone(),
                 retry: ctx.retry_reason.clone(),
             },
-            ctx.description.clone(),
         )
         .await
     }
@@ -429,7 +427,6 @@ impl Session {
                         /*approval_id*/ None,
                         Some(environment_id.clone()),
                         command.clone(),
-                        ctx.description.clone(),
                         cwd,
                         reason,
                         ctx.network_approval_context.clone(),

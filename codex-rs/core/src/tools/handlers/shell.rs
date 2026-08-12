@@ -215,7 +215,6 @@ async fn run_exec_like(args: RunExecLikeArgs) -> Result<FunctionToolOutput, Func
         turn: turn.clone(),
         call_id: call_id.clone(),
         tool_name,
-        description: None,
     };
     let out = orchestrator
         .run(&mut runtime, &req, &tool_ctx, &turn, turn.approval_policy())

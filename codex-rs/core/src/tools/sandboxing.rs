@@ -349,7 +349,6 @@ pub(crate) struct ToolCtx {
     pub turn: Arc<TurnContext>,
     pub call_id: String,
     pub tool_name: ToolName,
-    pub description: Option<String>,
 }
 
 #[derive(Debug)]

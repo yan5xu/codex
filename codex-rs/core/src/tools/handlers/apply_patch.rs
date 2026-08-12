@@ -400,7 +400,6 @@ impl ApplyPatchHandler {
                     turn,
                     call_id,
                     tool_name,
-                    description: None,
                 };
                 let content = execute_verified_patch(
                     changes,
@@ -504,7 +503,6 @@ pub(crate) async fn intercept_apply_patch(
                 turn,
                 call_id: call_id.to_string(),
                 tool_name: ToolName::plain(tool_name),
-                description: None,
             };
             let content =
                 execute_verified_patch(changes, cwd, turn_environment, tracker, tool_ctx).await?;

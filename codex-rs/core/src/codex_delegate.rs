@@ -510,7 +510,6 @@ async fn handle_exec_approval(
         approval_id,
         environment_id,
         command,
-        description,
         cwd,
         reason,
         network_approval_context,
@@ -551,7 +550,6 @@ async fn handle_exec_approval(
                 plugin_attribution_override: plugin_attribution.clone(),
                 approval_request_source: GuardianApprovalRequestSource::DelegatedSubagent,
                 external_cancel: Some(review_cancel.clone()),
-                description: description.clone(),
             },
         );
         await_approval_with_cancel(
@@ -570,7 +568,6 @@ async fn handle_exec_approval(
                 approval_id,
                 environment_id,
                 command,
-                description,
                 cwd,
                 reason,
                 network_approval_context,
@@ -665,7 +662,6 @@ async fn handle_patch_approval(
                 plugin_attribution_override: None,
                 approval_request_source: GuardianApprovalRequestSource::DelegatedSubagent,
                 external_cancel: Some(review_cancel.clone()),
-                description: None,
             },
         );
         Some(
@@ -786,7 +782,6 @@ async fn maybe_auto_review_mcp_request_user_input(
             plugin_attribution_override: None,
             approval_request_source: GuardianApprovalRequestSource::DelegatedSubagent,
             external_cancel: Some(review_cancel.clone()),
-            description: None,
         },
     );
     let decision = await_approval_with_cancel(

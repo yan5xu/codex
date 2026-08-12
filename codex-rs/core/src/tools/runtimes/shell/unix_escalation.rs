@@ -478,7 +478,6 @@ impl CoreShellActionProvider {
                             additional_permissions,
                         },
                         Default::default(),
-                        /*description*/ None,
                     )
                     .await;
                 }
@@ -491,7 +490,6 @@ impl CoreShellActionProvider {
                         approval_id,
                         environment_id,
                         command,
-                        /*description*/ None,
                         workdir.clone(),
                         /*reason*/ None,
                         /*network_approval_context*/ None,

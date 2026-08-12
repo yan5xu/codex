@@ -303,7 +303,6 @@ async fn run_guardian_review(
         plugin_attribution_override,
         approval_request_source,
         external_cancel,
-        description,
     } = options;
     let target_item_id = guardian_request_target_item_id(&request).map(str::to_string);
     let assessment_turn_id = guardian_request_turn_id(&request, &turn.sub_id).to_string();
@@ -333,7 +332,6 @@ async fn run_guardian_review(
                 target_item_id: target_item_id.clone(),
                 plugin_id: plugin_id.clone(),
                 script_path: script_path.clone(),
-                description: description.clone(),
                 turn_id: assessment_turn_id.clone(),
                 started_at_ms,
                 completed_at_ms: None,
@@ -373,7 +371,6 @@ async fn run_guardian_review(
                     target_item_id,
                     plugin_id: plugin_id.clone(),
                     script_path: script_path.clone(),
-                    description: description.clone(),
                     turn_id: assessment_turn_id.clone(),
                     started_at_ms,
                     completed_at_ms: Some(completed_at_ms),
@@ -469,7 +466,6 @@ async fn run_guardian_review(
                             target_item_id,
                             plugin_id: plugin_id.clone(),
                             script_path: script_path.clone(),
-                            description: description.clone(),
                             turn_id: assessment_turn_id.clone(),
                             started_at_ms,
                             completed_at_ms: Some(completed_at_ms),
@@ -507,7 +503,6 @@ async fn run_guardian_review(
                             target_item_id,
                             plugin_id: plugin_id.clone(),
                             script_path: script_path.clone(),
-                            description: description.clone(),
                             turn_id: assessment_turn_id.clone(),
                             started_at_ms,
                             completed_at_ms: Some(completed_at_ms),
@@ -596,7 +591,6 @@ async fn run_guardian_review(
                 target_item_id,
                 plugin_id: plugin_id.clone(),
                 script_path: script_path.clone(),
-                description: description.clone(),
                 turn_id: assessment_turn_id.clone(),
                 started_at_ms,
                 completed_at_ms: Some(completed_at_ms),
@@ -634,7 +628,6 @@ pub(crate) struct GuardianReviewOptions {
     pub(crate) plugin_attribution_override: Option<PluginCommandAttribution>,
     pub(crate) approval_request_source: GuardianApprovalRequestSource,
     pub(crate) external_cancel: Option<CancellationToken>,
-    pub(crate) description: Option<String>,
 }
 
 /// Public entrypoint for approval requests that should be reviewed by guardian.
@@ -644,7 +637,6 @@ pub(crate) async fn review_approval_request(
     review_id: String,
     request: GuardianApprovalRequest,
     reasons: ApprovalRequestReasons,
-    description: Option<String>,
 ) -> ReviewDecision {
     // Box the delegated review future so callers do not inline the entire
     // guardian session state machine into their own async stack.
@@ -658,7 +650,6 @@ pub(crate) async fn review_approval_request(
             plugin_attribution_override: None,
             approval_request_source: GuardianApprovalRequestSource::MainTurn,
             external_cancel: None,
-            description,
         },
     ))
     .await

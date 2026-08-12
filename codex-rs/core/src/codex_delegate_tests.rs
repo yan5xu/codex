@@ -463,7 +463,6 @@ async fn handle_exec_approval_uses_call_id_for_guardian_review_and_approval_id_f
                     call_id: "command-item-1".to_string(),
                     plugin_id: Some("sample@openai-curated".to_string()),
                     script_path: Some("scripts/run.py".to_string()),
-                    description: None,
                     approval_id: Some("callback-approval-1".to_string()),
                     turn_id: "child-turn-1".to_string(),
                     environment_id: Some("remote".to_string()),

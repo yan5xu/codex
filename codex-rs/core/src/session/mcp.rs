@@ -758,7 +758,6 @@ async fn review_guardian_mcp_elicitation(
                 plugin_attribution_override: None,
                 approval_request_source: codex_analytics::GuardianApprovalRequestSource::MainTurn,
                 external_cancel: Some(cancellation_token),
-                description: None,
             },
         )
         .await;
@@ -829,7 +828,6 @@ async fn review_guardian_mcp_elicitation(
         review_id.clone(),
         guardian_request,
         Default::default(),
-        /*description*/ None,
     )
     .await;
     Ok(Some(mcp_elicitation_response_from_guardian_decision(
